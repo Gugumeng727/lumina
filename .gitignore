@@ -1,0 +1,16 @@
+node_modules
+.vite
+.env
+.env.*
+*.local
+.DS_Store
+npm-debug.log*
+
+# 构建产物（打包时由 npm run release 生成，不纳入源码仓库）
+dist/
+templates/
+
+# 本地 / 临时目录
+.screenshots/
+.trae-html-share-packages/
+.trae/

@@ -1,0 +1,59 @@
+<include src="layout.html">
+  <template name="head">
+    <title th:text="|#{archive.title} - ${site.title}|">文章归档 - Lumina</title>
+  </template>
+
+  <header class="mb-8">
+    <p class="text-sm font-medium text-[var(--accent)]">Archives</p>
+    <h1 class="mt-1 text-3xl font-extrabold tracking-tight text-zinc-900 sm:text-4xl dark:text-white" th:text="#{archive.title}">
+      文章归档
+    </h1>
+    <p class="mt-2 text-sm text-zinc-500 dark:text-zinc-400" th:text="#{home.total(${archives.total})}">共 0 篇文章</p>
+  </header>
+
+  <div th:if="${not #lists.isEmpty(archives.items)}" class="space-y-10">
+    <section th:each="archive : ${archives.items}">
+      <h2 class="mb-4 flex items-center gap-3 text-2xl font-extrabold tracking-tight text-zinc-900 dark:text-white">
+        <span th:text="${archive.year}">2026</span>
+        <span class="h-px flex-1 bg-zinc-200 dark:bg-zinc-800" aria-hidden="true"></span>
+      </h2>
+
+      <th:block th:each="month : ${archive.months}">
+        <h3 class="mb-3 text-sm font-semibold tracking-wider text-zinc-500 dark:text-zinc-400" th:text="#{archive.year.month(${archive.year}, ${month.month})}">
+          2026 年 01 月
+        </h3>
+        <ol class="mb-6 ml-1.5 space-y-1 border-l border-zinc-200 pl-5 dark:border-zinc-800">
+          <li th:each="post : ${month.posts}" class="relative">
+            <span
+              class="absolute -left-[1.66rem] top-1/2 h-2.5 w-2.5 -translate-y-1/2 rounded-full border-2 border-zinc-50 bg-[var(--accent)] dark:border-zinc-950"
+              aria-hidden="true"
+            ></span>
+            <a
+              th:href="@{${post.status.permalink}}"
+              class="group flex items-center justify-between gap-4 rounded-xl px-3 py-2 transition hover:bg-white hover:shadow-sm dark:hover:bg-zinc-900"
+            >
+              <span class="min-w-0 truncate font-medium text-zinc-700 transition group-hover:text-[var(--accent)] dark:text-zinc-200" th:text="${post.spec.title}">
+                文章标题
+              </span>
+              <time
+                class="shrink-0 text-xs tabular-nums text-zinc-400 dark:text-zinc-500"
+                th:datetime="${#temporals.formatISO(post.spec.publishTime)}"
+                th:text="${#temporals.format(post.spec.publishTime, 'MM-dd')}"
+                >01-01</time
+              >
+            </a>
+          </li>
+        </ol>
+      </th:block>
+    </section>
+  </div>
+
+  <div th:if="${#lists.isEmpty(archives.items)}" class="card flex flex-col items-center px-6 py-16 text-center">
+    <h3 class="text-lg font-bold text-zinc-900 dark:text-white" th:text="#{empty.title}">这里还空着</h3>
+    <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400" th:text="#{empty.posts}">还没有发布任何文章。</p>
+  </div>
+
+  <th:block th:with="pager=${archives}">
+    <include src="pagination.html" />
+  </th:block>
+</include>

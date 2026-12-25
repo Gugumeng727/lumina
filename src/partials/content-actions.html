@@ -1,0 +1,12 @@
+<th:block th:with="content=${_templateId == 'post' ? post : singlePage}">
+  <div
+    data-content-actions
+    th:data-name="${content.metadata.name}"
+    th:data-title="${content.spec.title}"
+    th:data-plural="${_templateId == 'post' ? 'posts' : 'singlepages'}"
+    th:data-permalink="${content.status.permalink}"
+    th:data-upvote="${content.stats.upvote ?: 0}"
+    th:data-show-like="${theme.config.post?.show_like ?: true}"
+    th:data-show-favorite="${theme.config.post?.show_favorite ?: true}"
+  ></div>
+</th:block>

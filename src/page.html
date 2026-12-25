@@ -1,0 +1,54 @@
+<include src="layout.html">
+  <template name="head">
+    <title th:text="|${singlePage.spec.title} - ${site.title}|">页面标题 - Lumina</title>
+  </template>
+
+  <template name="sidebar">
+    <include src="sidebar-content.html" />
+  </template>
+
+  <article data-article-shell>
+    <!-- 内容卡片：封面头部并入正文顶部 -->
+    <div class="card overflow-hidden">
+      <include src="content-header.html" />
+
+      <div class="px-5 pb-5 sm:px-8 sm:pb-8 lg:px-10 lg:pb-10">
+        <div class="prose" data-article-content th:utext="${singlePage.content.content}">页面内容</div>
+
+        <!-- 上一篇 / 下一篇（单页无上下篇数据，固定显示占位） -->
+        <nav class="mt-6 grid gap-3 border-t border-zinc-100 pt-5 sm:grid-cols-2 dark:border-zinc-800" th:aria-label="#{post.navigation}">
+          <span class="flex flex-col gap-1">
+            <span class="inline-flex items-center gap-1 text-xs font-medium text-zinc-500 dark:text-zinc-400">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-3.5 w-3.5" aria-hidden="true">
+                <path d="M19 12H5m6-6-6 6 6 6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span th:text="#{post.prev}">上一篇</span>
+            </span>
+            <span class="text-sm text-zinc-400 dark:text-zinc-500" th:text="#{post.none}">没有了</span>
+          </span>
+          <span class="flex flex-col gap-1 sm:items-end sm:text-right">
+            <span class="inline-flex items-center gap-1 text-xs font-medium text-zinc-500 dark:text-zinc-400">
+              <span th:text="#{post.next}">下一篇</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-3.5 w-3.5" aria-hidden="true">
+                <path d="M5 12h14m-6-6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </span>
+            <span class="text-sm text-zinc-400 dark:text-zinc-500" th:text="#{post.none}">没有了</span>
+          </span>
+        </nav>
+
+        <!-- 点赞 / 收藏 -->
+        <include src="content-actions.html" />
+      </div>
+    </div>
+
+    <section th:if="${haloCommentEnabled}" class="mt-10" aria-labelledby="comments-title">
+      <h2 id="comments-title" class="mb-4 text-xl font-extrabold tracking-tight text-zinc-900 dark:text-white" th:text="#{post.comments}">
+        评论
+      </h2>
+      <div class="card p-4 sm:p-6">
+        <halo:comment group="content.halo.run" kind="SinglePage" th:attr="name=${singlePage.metadata.name}" />
+      </div>
+    </section>
+  </article>
+</include>

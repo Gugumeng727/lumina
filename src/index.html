@@ -1,0 +1,205 @@
+<include src="layout.html">
+  <template name="head">
+    <title th:text="${site.title}">Lumina</title>
+  </template>
+
+  <!-- 首页轮播与顶部横幅 -->
+  <th:block th:with="carouselSlides=${theme.config.home?.carousel_slides}">
+    <section
+      th:if="${(theme.config.home?.carousel_enabled ?: false) and not #lists.isEmpty(carouselSlides)}"
+      class="group relative mb-8 overflow-hidden rounded-3xl border border-zinc-200/70 bg-zinc-900 sm:h-96 dark:border-zinc-800/70"
+      data-home-carousel
+      th:data-autoplay="${theme.config.home?.carousel_autoplay ?: true}"
+      th:data-interval="${theme.config.home?.carousel_interval ?: 5000}"
+      role="region"
+      aria-roledescription="carousel"
+      th:aria-label="#{home.carouselTitle}"
+      tabindex="0"
+    >
+      <h1 class="sr-only" th:text="${site.title}">Lumina</h1>
+      <div data-carousel-track class="flex transition-transform duration-500 ease-out sm:h-full">
+        <article
+          th:each="slide, iter : ${carouselSlides}"
+          data-carousel-slide
+          class="relative w-full shrink-0 sm:h-full"
+          aria-roledescription="slide"
+          th:aria-label="|${iter.count} / ${iter.size}|"
+          th:aria-hidden="${iter.first} ? 'false' : 'true'"
+        >
+          <!-- 移动端按原图比例完整显示，桌面端铺满裁切 -->
+          <img
+            th:if="${not #strings.isEmpty(slide.image)}"
+            th:src="${slide.image}"
+            th:alt="${slide.title}"
+            th:loading="${iter.first} ? 'eager' : 'lazy'"
+            th:fetchpriority="${iter.first} ? 'high' : 'auto'"
+            decoding="async"
+            class="block h-auto w-full sm:absolute sm:inset-0 sm:h-full sm:object-cover"
+          />
+          <div class="absolute inset-0 bg-linear-to-t from-zinc-950/90 via-zinc-950/35 to-zinc-950/10" aria-hidden="true"></div>
+          <div
+            class="absolute inset-x-0 bottom-0 flex flex-col justify-end p-5 text-white sm:inset-0 sm:p-10 sm:pb-14"
+            th:classappend="${#lists.size(carouselSlides) > 1} ? 'pb-16' : 'pb-5'"
+          >
+            <h2
+              th:if="${not #strings.isEmpty(slide.title)}"
+              class="max-w-3xl text-2xl font-extrabold leading-tight tracking-tight sm:text-4xl"
+              th:text="${slide.title}"
+            >轮播标题</h2>
+            <p
+              th:if="${not #strings.isEmpty(slide.description)}"
+              class="mt-3 line-clamp-2 max-w-2xl text-sm leading-relaxed text-white/80 sm:text-base"
+              th:text="${slide.description}"
+            >轮播描述</p>
+            <a
+              th:if="${not #strings.isEmpty(slide.link)}"
+              th:href="@{${slide.link}}"
+              th:tabindex="${iter.first} ? null : -1"
+              class="btn btn-primary mt-5 w-fit"
+            >
+              <span th:if="${#strings.isEmpty(slide.link_text)}" th:text="#{home.carouselMore}">了解更多</span>
+              <span th:unless="${#strings.isEmpty(slide.link_text)}" th:text="${slide.link_text}">查看详情</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-4 w-4" aria-hidden="true">
+                <path d="M5 12h14m-6-6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </a>
+          </div>
+        </article>
+      </div>
+
+      <th:block th:if="${#lists.size(carouselSlides) > 1}">
+        <button
+          type="button"
+          data-carousel-prev
+          class="absolute left-3 top-1/2 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-zinc-950/35 text-white backdrop-blur-md transition hover:bg-zinc-950/60 sm:left-5"
+          th:aria-label="#{home.carouselPrev}"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-5 w-5" aria-hidden="true">
+            <path d="m15 5-7 7 7 7" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          data-carousel-next
+          class="absolute right-3 top-1/2 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-zinc-950/35 text-white backdrop-blur-md transition hover:bg-zinc-950/60 sm:right-5"
+          th:aria-label="#{home.carouselNext}"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-5 w-5" aria-hidden="true">
+            <path d="m9 5 7 7-7 7" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+        <div class="absolute inset-x-0 bottom-5 flex items-center justify-center gap-2">
+          <button
+            th:each="dot, dotIter : ${carouselSlides}"
+            type="button"
+            data-carousel-dot
+            class="carousel-dot"
+            th:aria-label="#{home.carouselDot(${dotIter.count})}"
+            th:aria-current="${dotIter.first} ? 'true' : 'false'"
+          ></button>
+        </div>
+        <!-- 暂停/播放自动轮播（WCAG 2.2.2）；仅在开启自动播放时由脚本显示 -->
+        <button
+          type="button"
+          data-carousel-toggle
+          hidden
+          class="absolute bottom-5 right-3 inline-flex h-8 w-8 items-center justify-center rounded-full bg-zinc-950/35 text-white backdrop-blur-md transition hover:bg-zinc-950/60 sm:right-5"
+          th:aria-label="#{home.carouselPause}"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            class="h-4 w-4"
+            aria-hidden="true"
+            data-carousel-icon-pause
+          >
+            <path d="M9 5v14M15 5v14" stroke-linecap="round" />
+          </svg>
+          <svg
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            class="h-4 w-4"
+            aria-hidden="true"
+            data-carousel-icon-play
+            hidden
+          >
+            <path d="M9 5.5v13l10-6.5z" />
+          </svg>
+        </button>
+      </th:block>
+    </section>
+
+    <section
+      th:if="${(theme.config.home?.show_hero ?: true) and not ((theme.config.home?.carousel_enabled ?: false) and not #lists.isEmpty(carouselSlides))}"
+      class="hero-surface mb-8 rounded-3xl border border-zinc-200/70 p-6 sm:p-10 dark:border-zinc-800/70"
+    >
+      <div class="hero-grid" aria-hidden="true"></div>
+      <div class="relative">
+        <span class="chip chip-accent mb-4" th:text="${site.subtitle}">记录 · 分享 · 成长</span>
+        <h1
+          class="text-3xl font-extrabold tracking-tight text-zinc-900 sm:text-4xl dark:text-white"
+          th:text="${site.title}"
+        >
+          Lumina
+        </h1>
+        <p
+          class="mt-3 max-w-2xl text-base leading-relaxed text-zinc-600 sm:text-lg dark:text-zinc-300"
+          th:text="${#strings.isEmpty(site.subtitle) ? site.seo?.description : site.subtitle}"
+        >
+          一个安静写作、认真记录的地方。
+        </p>
+        <div class="mt-6 flex flex-wrap items-center gap-3">
+          <button type="button" data-search-open class="btn btn-primary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-4 w-4" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.2-3.2" stroke-linecap="round" />
+            </svg>
+            <span th:text="#{home.hero.search}">搜索文章…</span>
+          </button>
+          <a th:href="@{${#theme.route('/archives')}}" class="btn btn-ghost">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-4 w-4" aria-hidden="true">
+              <path d="M4 7h16M4 12h16M4 17h10" stroke-linecap="round" />
+            </svg>
+            <span th:text="#{archive.title}">文章归档</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </th:block>
+
+  <!-- 文章列表 -->
+  <section
+    aria-labelledby="latest-posts-title"
+    th:with="homePosts=${postFinder.list({page: posts.page, size: (theme.config.home?.posts_per_page ?: 10)})}"
+  >
+    <div class="mb-4 flex items-end justify-between gap-3">
+      <h2 id="latest-posts-title" class="text-xl font-extrabold tracking-tight text-zinc-900 dark:text-white" th:text="#{home.latest}">
+        最新文章
+      </h2>
+      <span class="text-sm text-zinc-500 dark:text-zinc-400" th:text="#{home.total(${homePosts.total})}">共 0 篇文章</span>
+    </div>
+
+    <div th:if="${not #lists.isEmpty(homePosts.items)}" class="grid gap-6">
+      <th:block th:each="post : ${homePosts.items}">
+        <include src="post-card.html" />
+      </th:block>
+    </div>
+
+    <div th:if="${#lists.isEmpty(homePosts.items)}" class="card flex flex-col items-center px-6 py-16 text-center">
+      <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--accent-soft)] text-[var(--accent)]" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="h-7 w-7">
+          <path d="M5 4h14v16H5z" stroke-linejoin="round" />
+          <path d="M8.5 9h7M8.5 13h7M8.5 17h4" stroke-linecap="round" />
+        </svg>
+      </div>
+      <h3 class="mt-4 text-lg font-bold text-zinc-900 dark:text-white" th:text="#{empty.title}">这里还空着</h3>
+      <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400" th:text="#{empty.posts}">还没有发布任何文章。</p>
+    </div>
+
+    <th:block th:with="pager=${homePosts}, pagerBaseUrl=${#theme.route('/')}">
+      <include src="pagination.html" />
+    </th:block>
+  </section>
+</include>

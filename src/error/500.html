@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.toLanguageTag}" data-default-scheme="auto">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title th:text="|500 - #{error.500.title} - ${site.title}|">500 - 服务器开小差了</title>
+    <script>
+      (function () {
+        var d = document.documentElement;
+        var mode = "auto";
+        try {
+          var saved = localStorage.getItem("lumina-theme");
+          if (saved === "auto" || saved === "light" || saved === "dark") mode = saved;
+        } catch (e) {}
+        var dark = mode === "dark" || (mode === "auto" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        d.dataset.themeMode = mode;
+        d.dataset.theme = dark ? "dark" : "light";
+        d.dataset.colorScheme = mode;
+        d.classList.toggle("dark", dark);
+        d.classList.add("color-scheme-" + mode);
+      })();
+    </script>
+    <script type="module" src="../js/main.ts"></script>
+  </head>
+  <body>
+    <div data-theme-toggle class="fixed right-4 top-4 z-10"></div>
+    <main class="relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-6 text-center">
+      <div class="hero-grid" aria-hidden="true"></div>
+      <div class="relative">
+        <p class="bg-linear-to-r from-[var(--accent)] to-pink-500 bg-clip-text text-[7rem] font-black leading-none tracking-tighter text-transparent sm:text-[10rem]">
+          500
+        </p>
+        <h1 class="mt-4 text-2xl font-extrabold tracking-tight text-zinc-900 sm:text-3xl dark:text-white" th:text="#{error.500.title}">
+          服务器开小差了
+        </h1>
+        <p class="mx-auto mt-3 max-w-md text-sm leading-relaxed text-zinc-500 sm:text-base dark:text-zinc-400" th:text="#{error.500.description}">
+          服务出现了一点问题，请稍后再试。
+        </p>
+        <a th:href="@{/}" class="btn btn-primary mt-8">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-4 w-4" aria-hidden="true">
+            <path d="m3 11 9-8 9 8M5.5 9.5V20h13V9.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span th:text="#{error.backHome}">返回首页</span>
+        </a>
+        <p class="mt-10 text-xs text-zinc-400 dark:text-zinc-500" th:text="${site.title}">Lumina</p>
+      </div>
+    </main>
+  </body>
+</html>

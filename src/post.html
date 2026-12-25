@@ -1,0 +1,143 @@
+<include src="layout.html">
+  <template name="head">
+    <title th:text="|${post.spec.title} - ${site.title}|">文章标题 - Lumina</title>
+    <script
+      th:if="${theme.config.seo?.enable_structured_data ?: true}"
+      type="application/ld+json"
+      th:inline="javascript"
+    >
+      {
+        "@context": "https://schema.org",
+        "@type": "BlogPosting",
+        "headline": /*[[${post.spec.title}]]*/ "",
+        "description": /*[[${post.status.excerpt}]]*/ "",
+        "url": /*[[${site.url + post.status.permalink}]]*/ "",
+        "mainEntityOfPage": {
+          "@type": "WebPage",
+          "@id": /*[[${site.url + post.status.permalink}]]*/ ""
+        },
+        "datePublished": /*[[${#temporals.formatISO(post.spec.publishTime)}]]*/ "",
+        "dateModified": /*[[${#temporals.formatISO(post.status.lastModifyTime)}]]*/ "",
+        "image": /*[[${post.spec.cover ?: site.logo}]]*/ "",
+        "author": {
+          "@type": "Person",
+          "name": /*[[${post.owner?.displayName ?: site.title}]]*/ "",
+          "url": /*[[${post.owner?.permalink ?: site.url}]]*/ ""
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": /*[[${site.title}]]*/ "",
+          "logo": {
+            "@type": "ImageObject",
+            "url": /*[[${site.logo}]]*/ ""
+          }
+        },
+        "inLanguage": /*[[${#locale.toLanguageTag}]]*/ "zh-CN"
+      }
+    </script>
+  </template>
+
+  <template name="sidebar">
+    <include src="sidebar-content.html" />
+  </template>
+
+  <article data-article-shell>
+    <!-- 阅读进度条 -->
+    <div th:if="${theme.config.post?.show_reading_progress ?: true}" data-reading-progress></div>
+
+    <!-- 内容卡片：封面头部并入正文顶部 -->
+    <div class="card overflow-hidden">
+      <include src="content-header.html" />
+
+      <div class="px-5 pb-5 sm:px-8 sm:pb-8 lg:px-10 lg:pb-10">
+        <div class="prose" data-article-content th:utext="${post.content.content}">正文内容</div>
+
+        <!-- 上一篇 / 下一篇（并入内容卡片底部） -->
+        <th:block th:with="postCursor=${postFinder.cursor(post.metadata.name)}">
+          <nav
+            th:if="${postCursor != null}"
+            class="mt-6 grid gap-3 border-t border-zinc-100 pt-5 sm:grid-cols-2 dark:border-zinc-800"
+            th:aria-label="#{post.navigation}"
+          >
+            <a
+              th:if="${postCursor.hasPrevious()}"
+              th:href="@{${postCursor.previous.status.permalink}}"
+              class="group flex flex-col gap-1"
+            >
+              <span class="inline-flex items-center gap-1 text-xs font-medium text-zinc-500 transition group-hover:text-[var(--accent)] dark:text-zinc-400">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-3.5 w-3.5" aria-hidden="true">
+                  <path d="M19 12H5m6-6-6 6 6 6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span th:text="#{post.prev}">上一篇</span>
+              </span>
+              <span
+                class="line-clamp-1 text-sm font-semibold text-zinc-800 transition group-hover:text-[var(--accent)] dark:text-zinc-100"
+                th:text="${postCursor.previous.spec.title}"
+                >上一篇文章</span
+              >
+            </a>
+            <span th:unless="${postCursor.hasPrevious()}" class="flex flex-col gap-1">
+              <span class="inline-flex items-center gap-1 text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-3.5 w-3.5" aria-hidden="true">
+                  <path d="M19 12H5m6-6-6 6 6 6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span th:text="#{post.prev}">上一篇</span>
+              </span>
+              <span class="text-sm text-zinc-400 dark:text-zinc-500" th:text="#{post.none}">没有了</span>
+            </span>
+
+            <a
+              th:if="${postCursor.hasNext()}"
+              th:href="@{${postCursor.next.status.permalink}}"
+              class="group flex flex-col gap-1 sm:items-end sm:text-right"
+            >
+              <span class="inline-flex items-center gap-1 text-xs font-medium text-zinc-500 transition group-hover:text-[var(--accent)] dark:text-zinc-400">
+                <span th:text="#{post.next}">下一篇</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-3.5 w-3.5" aria-hidden="true">
+                  <path d="M5 12h14m-6-6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </span>
+              <span
+                class="line-clamp-1 text-sm font-semibold text-zinc-800 transition group-hover:text-[var(--accent)] dark:text-zinc-100"
+                th:text="${postCursor.next.spec.title}"
+                >下一篇文章</span
+              >
+            </a>
+            <span th:unless="${postCursor.hasNext()}" class="flex flex-col gap-1 sm:items-end sm:text-right">
+              <span class="inline-flex items-center gap-1 text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                <span th:text="#{post.next}">下一篇</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-3.5 w-3.5" aria-hidden="true">
+                  <path d="M5 12h14m-6-6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </span>
+              <span class="text-sm text-zinc-400 dark:text-zinc-500" th:text="#{post.none}">没有了</span>
+            </span>
+          </nav>
+        </th:block>
+        <!-- 标签 -->
+        <footer th:if="${not #lists.isEmpty(post.tags)}" class="mt-5 flex flex-wrap items-center gap-2">
+          <span class="mr-1 text-sm font-medium text-zinc-500 dark:text-zinc-400" th:text="#{post.tags}">标签</span>
+          <a
+            th:each="postTag : ${post.tags}"
+            th:href="@{${postTag.status.permalink}}"
+            th:text="|#${postTag.spec.displayName}|"
+            class="chip chip-muted transition hover:bg-[var(--accent-soft)] hover:text-[var(--accent)]"
+            >#标签</a
+          >
+        </footer>
+
+        <!-- 点赞 / 收藏 -->
+        <include src="content-actions.html" />
+      </div>
+    </div>
+
+    <section th:if="${haloCommentEnabled}" class="mt-10" aria-labelledby="comments-title">
+      <h2 id="comments-title" class="mb-4 text-xl font-extrabold tracking-tight text-zinc-900 dark:text-white" th:text="#{post.comments}">
+        评论
+      </h2>
+      <div class="card p-4 sm:p-6">
+        <halo:comment group="content.halo.run" kind="Post" th:attr="name=${post.metadata.name}" />
+      </div>
+    </section>
+  </article>
+</include>

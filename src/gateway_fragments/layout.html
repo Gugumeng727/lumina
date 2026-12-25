@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html
+  lang="zh-CN"
+  xmlns:th="http://www.thymeleaf.org"
+  th:fragment="layout (title,head,body)"
+  th:lang="${#locale.toLanguageTag}"
+  th:attr="data-default-scheme=${theme.config.appearance?.color_scheme ?: 'auto'},
+    data-font=${theme.config.appearance?.font_family ?: 'default'}"
+  th:style="|--accent: ${theme.config.appearance?.accent_color ?: '#4f46e5'};|"
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fafafa" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#09090b" />
+    <title th:text="${title}">Lumina</title>
+    <link th:unless="${#strings.isEmpty(site.favicon)}" rel="icon" th:href="${site.favicon}" />
+
+    <link
+      th:if="${theme.config.appearance?.font_family == 'lxgw-wenkai' and #strings.isEmpty(theme.config.appearance?.font_cdn_url)}"
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/style.css"
+    />
+    <link
+      th:if="${not #strings.isEmpty(theme.config.appearance?.font_cdn_url)}"
+      rel="stylesheet"
+      th:href="${theme.config.appearance.font_cdn_url}"
+    />
+
+    <!-- 防止深色模式闪烁：在首屏渲染前应用配色 -->
+    <script>
+      (function () {
+        var d = document.documentElement;
+        var def = d.dataset.defaultScheme || "auto";
+        var mode = def;
+        try {
+          var saved = localStorage.getItem("lumina-theme");
+          if (saved === "auto" || saved === "light" || saved === "dark") mode = saved;
+        } catch (e) {}
+        var dark =
+          mode === "dark" ||
+          (mode === "auto" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        d.dataset.themeMode = mode;
+        d.dataset.theme = dark ? "dark" : "light";
+        d.classList.toggle("dark", dark);
+      })();
+    </script>
+
+    <!-- Halo 认证流程脚本：验证码发送、密码确认、密码可见切换与登录密码加密 -->
+    <th:block th:replace="~{gateway_fragments/common::basicScriptResources}"></th:block>
+    <th:block th:if="${head != null}">
+      <th:block th:replace="${head}" />
+    </th:block>
+
+    <!-- 主题样式与交互脚本（与站点共用同一份产物） -->
+    <script type="module" src="../js/main.ts"></script>
+  </head>
+
+  <body class="auth-page">
+    <div class="auth-shell">
+      <header class="auth-header">
+        <a th:href="@{/}" class="auth-brand">
+          <img
+            th:if="${not #strings.isEmpty(site.logo)}"
+            th:src="${site.logo}"
+            class="auth-brand-logo"
+            alt=""
+          />
+          <span th:unless="${not #strings.isEmpty(site.logo)}" class="auth-brand-mark">L</span>
+          <span class="auth-brand-name" th:text="${site.title}">Lumina</span>
+        </a>
+        <div class="auth-header-actions">
+          <div data-theme-toggle></div>
+          <a th:href="@{/}" class="auth-back">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="M15 6l-6 6 6 6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span th:text="#{auth.backHome}">返回首页</span>
+          </a>
+        </div>
+      </header>
+
+      <main class="auth-main">
+        <div class="auth-card">
+          <div class="auth-body">
+            <th:block th:replace="${body}" />
+          </div>
+        </div>
+      </main>
+
+      <footer class="auth-footer">
+        <span th:text="#{auth.footer}">Lumina 主题</span>
+        <span class="auth-footer-dot" aria-hidden="true">·</span>
+        <a th:href="@{/}" th:text="${site.title}">Lumina</a>
+      </footer>
+    </div>
+  </body>
+</html>

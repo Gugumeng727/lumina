@@ -1,0 +1,36 @@
+<nav
+  th:if="${pager != null and (pager.hasPrevious() or pager.hasNext())}"
+  th:with="prevHref=${pagerBaseUrl != null ? pagerBaseUrl + '?page=' + (pager.page - 1) : pager.prevUrl}, nextHref=${pagerBaseUrl != null ? pagerBaseUrl + '?page=' + (pager.page + 1) : pager.nextUrl}"
+  class="mt-8 flex items-center justify-between gap-3"
+  th:aria-label="#{pagination.navigation}"
+>
+  <a th:if="${pager.hasPrevious()}" th:href="@{${prevHref}}" rel="prev" class="btn btn-ghost">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-4 w-4" aria-hidden="true">
+      <path d="M19 12H5m6-6-6 6 6 6" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+    <span th:text="#{pagination.prev}">上一页</span>
+  </a>
+  <span th:unless="${pager.hasPrevious()}" class="btn btn-ghost pointer-events-none opacity-40" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-4 w-4">
+      <path d="M19 12H5m6-6-6 6 6 6" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+    <span th:text="#{pagination.prev}">上一页</span>
+  </span>
+
+  <span class="text-sm tabular-nums text-zinc-500 dark:text-zinc-400" th:text="#{pagination.page(${pager.page}, ${pager.totalPages})}">
+    第 1 / 1 页
+  </span>
+
+  <a th:if="${pager.hasNext()}" th:href="@{${nextHref}}" rel="next" class="btn btn-ghost">
+    <span th:text="#{pagination.next}">下一页</span>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-4 w-4" aria-hidden="true">
+      <path d="M5 12h14m-6-6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+  </a>
+  <span th:unless="${pager.hasNext()}" class="btn btn-ghost pointer-events-none opacity-40" aria-hidden="true">
+    <span th:text="#{pagination.next}">下一页</span>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-4 w-4">
+      <path d="M5 12h14m-6-6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+  </span>
+</nav>

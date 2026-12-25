@@ -1,0 +1,26 @@
+apiVersion: theme.halo.run/v1alpha1
+kind: Theme
+metadata:
+  name: lumina
+spec:
+  displayName: Lumina
+  author:
+    name: Gugumeng727
+    website: https://github.com/Gugumeng727
+  description: 一款基于 Vite + Vue 3 + Tailwind CSS 构建的现代博客主题，支持侧边栏、深浅色模式、站内搜索、目录导航、移动端适配与完善的 SEO。
+  logo: /themes/lumina/assets/images/default-cover.svg
+  homepage: https://github.com/Gugumeng727/lumina
+  repo: https://github.com/Gugumeng727/lumina
+  issues: https://github.com/Gugumeng727/lumina/issues
+  settingName: lumina-setting
+  configMapName: lumina-configmap
+  version: 1.0.0
+  requires: ">=2.19.0"
+  customTemplates:
+    page:
+      - name: 友情链接
+        description: 展示后台配置的友情链接与申请表单
+        file: page_links.html
+  license:
+    - name: GPL-3.0
+      url: https://www.gnu.org/licenses/gpl-3.0.html

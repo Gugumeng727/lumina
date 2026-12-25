@@ -1,0 +1,81 @@
+<th:block th:with="content=${_templateId == 'post' ? post : singlePage}">
+  <header class="overflow-hidden">
+    <div class="relative aspect-[16/8] overflow-hidden bg-zinc-100 sm:aspect-[3/1] dark:bg-zinc-800">
+      <img
+        th:if="${not #strings.isEmpty(content.spec.cover)}"
+        th:src="${content.spec.cover}"
+        th:alt="${content.spec.title}"
+        fetchpriority="high"
+        decoding="async"
+        class="absolute inset-0 h-full w-full object-cover"
+      />
+      <img
+        th:if="${#strings.isEmpty(content.spec.cover)}"
+        th:src="@{/themes/lumina/assets/images/default-cover.svg}"
+        alt=""
+        fetchpriority="high"
+        decoding="async"
+        class="absolute inset-0 h-full w-full object-cover object-bottom"
+      />
+    </div>
+
+    <div class="p-5 sm:p-8">
+      <h1 class="text-2xl font-extrabold leading-tight tracking-tight text-zinc-900 sm:text-3xl dark:text-white" th:text="${content.spec.title}">内容标题</h1>
+
+      <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-zinc-500 sm:text-sm dark:text-zinc-400">
+        <span th:if="${content.owner != null}" class="inline-flex items-center gap-1.5">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-4 w-4" aria-hidden="true">
+            <circle cx="12" cy="8" r="3.5" />
+            <path d="M5 20c.8-3.5 3.4-5.5 7-5.5s6.2 2 7 5.5" stroke-linecap="round" />
+          </svg>
+          <span th:text="${content.owner.displayName}">作者</span>
+        </span>
+        <span class="inline-flex items-center gap-1.5" th:title="#{post.published}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-4 w-4" aria-hidden="true">
+            <rect x="3.5" y="5" width="17" height="15" rx="2.5" />
+            <path d="M8 3v4M16 3v4M3.5 10h17" stroke-linecap="round" />
+          </svg>
+          <time th:datetime="${#temporals.formatISO(content.spec.publishTime)}" th:text="${#temporals.format(content.spec.publishTime, 'yyyy-MM-dd')}">2026-01-01</time>
+        </span>
+        <span class="inline-flex items-center gap-1.5" th:title="#{post.visits}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-4 w-4" aria-hidden="true">
+            <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" />
+            <circle cx="12" cy="12" r="2.8" />
+          </svg>
+          <span th:text="${content.stats.visit}">0</span>
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-4 w-4" aria-hidden="true">
+            <path d="M7 3.5h7l3 3V20H7z" stroke-linejoin="round" />
+            <path d="M14 3.5V7h3M9.5 12h5M9.5 15.5h5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span>
+            <span data-word-count th:text="${content.content != null ? #strings.length(content.content.raw) : 0}">0</span>
+            <span th:text="#{post.wordsUnit}">字</span>
+          </span>
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-4 w-4" aria-hidden="true">
+            <circle cx="12" cy="12" r="8.5" />
+            <path d="M12 7v5l3.5 2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span>
+            <span th:text="#{post.approx}">约</span>
+            <span data-reading-time>1</span>
+            <span th:text="#{post.minutesUnit}">分钟</span>
+          </span>
+        </span>
+        <a
+          th:if="${_templateId == 'post' and not #lists.isEmpty(content.categories)}"
+          th:href="@{${content.categories[0].status.permalink}}"
+          class="inline-flex items-center gap-1.5 transition hover:text-[var(--accent)]"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-4 w-4" aria-hidden="true">
+            <path d="M3.5 7.5h6l2-3h9v15h-17z" stroke-linejoin="round" />
+          </svg>
+          <span th:text="${content.categories[0].spec.displayName}">分类</span>
+        </a>
+      </div>
+    </div>
+  </header>
+</th:block>

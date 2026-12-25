@@ -1,0 +1,31 @@
+<include src="layout.html">
+  <template name="head">
+    <title th:text="|#{tag.title} - ${site.title}|">标签云 - Lumina</title>
+  </template>
+
+  <header class="mb-8">
+    <p class="text-sm font-medium text-[var(--accent)]">Tags</p>
+    <h1 class="mt-1 text-3xl font-extrabold tracking-tight text-zinc-900 sm:text-4xl dark:text-white" th:text="#{tag.title}">
+      标签云
+    </h1>
+  </header>
+
+  <div th:if="${not #lists.isEmpty(tags)}" class="card p-6 sm:p-8">
+    <div class="flex flex-wrap gap-2.5">
+      <a
+        th:each="tag : ${tags}"
+        th:href="@{${tag.status.permalink}}"
+        class="group inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-white px-4 py-2 text-sm font-medium text-zinc-700 transition hover:-translate-y-0.5 hover:border-[var(--accent-border)] hover:text-[var(--accent)] hover:shadow-sm dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200"
+      >
+        <span class="text-[var(--accent)]">#</span>
+        <span th:text="${tag.spec.displayName}">标签</span>
+        <span class="rounded-full bg-zinc-100 px-1.5 py-0.5 text-[10px] text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400" th:text="${tag.postCount}">0</span>
+      </a>
+    </div>
+  </div>
+
+  <div th:if="${#lists.isEmpty(tags)}" class="card flex flex-col items-center px-6 py-16 text-center">
+    <h3 class="text-lg font-bold text-zinc-900 dark:text-white" th:text="#{empty.title}">这里还空着</h3>
+    <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400" th:text="#{empty.posts}">还没有发布任何文章。</p>
+  </div>
+</include>

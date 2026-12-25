@@ -1,0 +1,46 @@
+<include src="layout.html">
+  <template name="head">
+    <title th:text="|#{category.title} - ${site.title}|">文章分类 - Lumina</title>
+  </template>
+
+  <header class="mb-8">
+    <p class="text-sm font-medium text-[var(--accent)]">Categories</p>
+    <h1 class="mt-1 text-3xl font-extrabold tracking-tight text-zinc-900 sm:text-4xl dark:text-white" th:text="#{category.title}">
+      文章分类
+    </h1>
+    <p class="mt-2 text-sm text-zinc-500 dark:text-zinc-400" th:text="#{sidebar.stats.categories}">分类</p>
+  </header>
+
+  <div th:if="${not #lists.isEmpty(categories)}" class="grid gap-5 sm:grid-cols-2">
+    <article th:each="category : ${categories}" class="card card-hover flex flex-col p-6">
+      <div class="flex items-start justify-between gap-3">
+        <h2 class="text-lg font-bold text-zinc-900 dark:text-white">
+          <a th:href="@{${category.status.permalink}}" th:text="${category.spec.displayName}" class="transition hover:text-[var(--accent)]">分类名称</a>
+        </h2>
+        <span class="chip chip-accent shrink-0" th:text="#{category.posts(${category.postCount})}">0 篇文章</span>
+      </div>
+      <p
+        th:if="${not #strings.isEmpty(category.spec.description)}"
+        th:text="${category.spec.description}"
+        class="mt-2 line-clamp-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400"
+      >
+        分类描述
+      </p>
+      <div th:if="${not #lists.isEmpty(category.children)}" class="mt-4 flex flex-wrap gap-2">
+        <a
+          th:each="child : ${category.children}"
+          th:href="@{${child.status.permalink}}"
+          class="chip chip-muted transition hover:bg-[var(--accent-soft)] hover:text-[var(--accent)]"
+        >
+          <span th:text="${child.spec.displayName}">子分类</span>
+          <span class="text-[10px] opacity-60" th:text="${child.postCount}">0</span>
+        </a>
+      </div>
+    </article>
+  </div>
+
+  <div th:if="${#lists.isEmpty(categories)}" class="card flex flex-col items-center px-6 py-16 text-center">
+    <h3 class="text-lg font-bold text-zinc-900 dark:text-white" th:text="#{empty.title}">这里还空着</h3>
+    <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400" th:text="#{empty.posts}">还没有发布任何文章。</p>
+  </div>
+</include>

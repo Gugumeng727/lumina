@@ -1,0 +1,592 @@
+apiVersion: v1alpha1
+kind: Setting
+metadata:
+  name: lumina-setting
+spec:
+  forms:
+    - group: appearance
+      label: 外观与布局
+      formSchema:
+        - $formkit: radio
+          name: color_scheme
+          label: 默认配色模式
+          value: auto
+          options:
+            - label: 跟随系统
+              value: auto
+            - label: 浅色
+              value: light
+            - label: 深色
+              value: dark
+        - $formkit: color
+          name: accent_color
+          label: 主题强调色
+          value: "#4f46e5"
+        - $formkit: checkbox
+          name: glass_enabled
+          label: 启用动态玻璃效果
+          value: false
+          help: 卡片、页头与页脚变为半透明毛玻璃，并在「跟随配色」背景下自动生成流动光晕，玻璃质感更明显。
+        - $formkit: select
+          name: glass_mode
+          label: 玻璃模式
+          value: soft
+          options:
+            - label: 柔光玻璃（高模糊、高饱和、柔和高光）
+              value: soft
+            - label: 轻透磨砂（低模糊、弱饱和、细腻边框）
+              value: frosted
+        - $formkit: number
+          name: glass_blur
+          label: 玻璃模糊强度（px）
+          value: 14
+          min: 4
+          max: 30
+          help: 柔光玻璃直接使用该数值，轻透磨砂取该数值的 60%。
+        - $formkit: number
+          name: glass_opacity
+          label: 玻璃透明度（%）
+          value: 55
+          min: 10
+          max: 95
+          help: 建议 40–65；数值越小越通透，背景越花越能看出玻璃质感。
+        - $formkit: select
+          name: font_family
+          label: 正文字体
+          value: default
+          help: 均为可免费商用的字体；霞鹜文楷会自动从 CDN 加载，其余字体未安装时按系统字体回退。
+          options:
+            - label: 系统默认
+              value: default
+            - label: 思源黑体（Source Han Sans）
+              value: source-han-sans
+            - label: 思源宋体（Source Han Serif）
+              value: source-han-serif
+            - label: 霞鹜文楷（LXGW WenKai）
+              value: lxgw-wenkai
+            - label: 得意黑（Smiley Sans）
+              value: smiley-sans
+        - $formkit: text
+          name: font_cdn_url
+          label: 自定义字体 CSS 链接（可选）
+          value: ""
+          placeholder: 例如：https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/style.css
+          help: 填写后会额外引入该样式表，便于加载上面选择的字体。
+        - $formkit: text
+          name: iconfont_url
+          label: iconfont 图标库链接
+          value: ""
+          placeholder: 例如：//at.alicdn.com/t/c/font_123456_abcdef.css
+          help: 在 iconfont.cn 项目页选择「Font class」复制链接，下面填写 iconfont 图标名时需先配置该项。
+        - $formkit: array
+          name: nav_menu_icons
+          label: 导航图标
+          value: []
+          addLabel: 添加导航图标
+          help: 菜单名称下拉框直接读取 Halo 后台「菜单」中的菜单项，选择后填写图标即可。若列表为空（较低版本 Halo），也可以直接输入菜单名称。
+          children:
+            - $formkit: select
+              name: menu
+              label: 菜单名称
+              value: ""
+              placeholder: 选择需要添加图标的菜单
+              clearable: true
+              searchable: true
+              allowCreate: true
+              action: /api/v1alpha1/menuitems
+              requestOption:
+                method: GET
+                pageField: page
+                sizeField: size
+                totalField: total
+                itemsField: items
+                labelField: status.displayName
+                valueField: metadata.name
+                fieldSelectorKey: metadata.name
+              help: 选项来自 Halo 后台「菜单」里已添加的菜单项；搜索无结果时可直接输入菜单名称。
+            - $formkit: text
+              name: icon
+              label: 导航图标
+              value: ""
+              placeholder: 例如：mdi:home 或 icon-shouye
+              help: 图标名，根据主题「图标库」设置填写。Iconify 填 mdi:home（搜索 icon-sets.iconify.design），iconfont 填 icon-shouye。留空不显示图标。
+        - $formkit: select
+          name: cursor_style
+          label: 鼠标指针样式
+          value: none
+          options:
+            - value: none
+              label: 关闭
+            - value: OwO
+              label: OwO
+            - value: UwU
+              label: UwU
+            - value: breeze
+              label: 清风（深色）
+            - value: mellow
+              label: 卡通圆润
+            - value: water_01
+              label: 彩虹水滴（一）
+            - value: water_02
+              label: 彩虹水滴（二）
+            - value: horse
+              label: 彩虹小马
+            - value: debris
+              label: 彩色碎片
+            - value: overwatch
+              label: 守望先锋
+            - value: rainbow_rain
+              label: 彩虹云雨
+            - value: marry
+              label: 小樱茉莉
+            - value: black_cat
+              label: 黑色小猫
+            - value: music_cat_01
+              label: 音乐小猫（一）
+            - value: music_cat_02
+              label: 音乐小猫（二）
+          help: 指针由主题内置矢量图标绘制，与明暗主题无关；触屏设备或不支持自定义指针的浏览器会自动回退系统指针。
+        - $formkit: select
+          name: cursor_move
+          label: 鼠标移动特效
+          value: none
+          options:
+            - label: 关闭
+              value: none
+            - label: 气泡跟随
+              value: bubble
+            - label: 圆点跟随
+              value: dot
+            - label: 拖尾残影
+              value: trail
+            - label: 幽灵残影
+              value: ghost
+            - label: 雪花飘落
+              value: snow
+            - label: 仙女星尘
+              value: fairy
+            - label: 表情跟随
+              value: emoji
+            - label: 弹性表情
+              value: springy
+          help: 鼠标移动时的装饰特效，触屏设备与「跟随系统减少动效」时自动关闭。
+        - $formkit: select
+          name: cursor_click
+          label: 鼠标点击特效
+          value: none
+          options:
+            - label: 关闭
+              value: none
+            - label: 烟花绽放
+              value: firework
+            - label: 粒子迸发
+              value: granule
+            - label: 爱心飘散
+              value: heart
+          help: 点击页面时的装饰特效，触屏设备与「跟随系统减少动效」时自动关闭。
+        - $formkit: select
+          name: background_type
+          label: 页面背景
+          value: default
+          options:
+            - label: 跟随配色
+              value: default
+            - label: 纯色
+              value: color
+            - label: 渐变
+              value: gradient
+            - label: 图片
+              value: image
+        - $formkit: color
+          name: background_color
+          label: 背景颜色
+          value: "#f4f4f5"
+          help: 选择“纯色”时生效。
+        - $formkit: select
+          name: background_gradient
+          label: 渐变预设
+          value: aurora
+          help: 选择“渐变”时生效，渐变会随玻璃效果缓慢流动。
+          options:
+            - label: 极光
+              value: aurora
+            - label: 日落
+              value: sunset
+            - label: 海洋
+              value: ocean
+            - label: 薄雾
+              value: mist
+        - $formkit: text
+          name: background_image
+          label: 背景图片 URL
+          value: ""
+          placeholder: 例如：https://example.com/bg.jpg
+          help: 选择“图片”时生效；深色模式请挑选对比度合适的图片。
+        - $formkit: checkbox
+          name: background_fixed
+          label: 固定背景（不随页面滚动）
+          value: true
+        - $formkit: radio
+          name: sidebar_position
+          label: 侧边栏位置（桌面端）
+          value: right
+          options:
+            - label: 右侧
+              value: right
+            - label: 左侧
+              value: left
+        - $formkit: checkbox
+          name: sidebar_enabled
+          label: 启用侧边栏
+          value: true
+    - group: sidebar
+      label: 侧边栏组件
+      formSchema:
+        - $formkit: checkbox
+          name: show_profile
+          label: 显示站长卡片卡片
+          value: true
+        - $formkit: checkbox
+          name: show_stats
+          label: 显示站点统计（文章、分类、访问量）
+          value: true
+        - $formkit: checkbox
+          name: show_search
+          label: 显示搜索入口
+          value: true
+        - $formkit: checkbox
+          name: show_categories
+          label: 显示文章分类
+          value: true
+        - $formkit: number
+          name: categories_limit
+          label: 分类显示数量
+          value: 8
+          min: 1
+          max: 30
+        - $formkit: checkbox
+          name: show_tags
+          label: 显示标签云
+          value: true
+        - $formkit: number
+          name: tags_limit
+          label: 标签显示数量
+          value: 18
+          min: 1
+          max: 60
+        - $formkit: checkbox
+          name: show_recent_posts
+          label: 显示最近文章
+          value: true
+        - $formkit: number
+          name: recent_posts_count
+          label: 最近文章显示数量
+          value: 5
+          min: 1
+          max: 15
+        - $formkit: checkbox
+          name: show_recent_comments
+          label: 显示最新评论
+          value: false
+          help: 读取最近文章下已审核的评论；如启用后页面异常，可先关闭此项以便定位。
+        - $formkit: number
+          name: recent_comments_count
+          label: 最新评论显示数量
+          value: 5
+          min: 1
+          max: 20
+    - group: webmaster
+      label: 站长信息
+      formSchema:
+        - $formkit: text
+          name: avatar
+          label: 站长头像 URL
+          value: ""
+          placeholder: 例如：https://example.com/avatar.jpg
+          help: 填写图片链接，留空时使用站点 Logo。
+        - $formkit: text
+          name: name
+          label: 站长名称
+          value: ""
+          placeholder: 留空时使用站点标题
+        - $formkit: textarea
+          name: bio
+          label: 站长简介
+          value: ""
+          placeholder: 留空时使用站点副标题
+        - $formkit: text
+          name: email
+          label: 联系邮箱（可选）
+          value: ""
+          placeholder: 例如：hi@example.com
+        - $formkit: text
+          name: github
+          label: GitHub 主页（可选）
+          value: ""
+          placeholder: 例如：https://github.com/username
+    - group: links
+      label: 友情链接
+      formSchema:
+        - $formkit: textarea
+          name: description
+          label: 友链页面简介
+          value: 记录那些在创作路上相遇的站点与朋友。
+        - $formkit: checkbox
+          name: show_site_info
+          label: 显示本站信息卡片
+          value: true
+          help: 开启后友链页会展示本站信息，便于访客复制申请友链。
+        - $formkit: text
+          name: site_name
+          label: 本站名称
+          value: ""
+          placeholder: 留空时使用站点标题
+        - $formkit: text
+          name: site_url
+          label: 本站地址
+          value: ""
+          placeholder: 例如：https://example.com
+          help: 留空时使用站点地址。
+        - $formkit: text
+          name: site_logo
+          label: 本站图标 URL
+          value: ""
+          placeholder: 例如：https://example.com/logo.png
+          help: 留空时使用站点 Logo。
+        - $formkit: textarea
+          name: site_description
+          label: 本站描述
+          value: ""
+          placeholder: 留空时使用站点副标题
+        - $formkit: array
+          name: groups
+          label: 友链分组
+          value: []
+          addLabel: 添加分组
+          help: 分组显示在未分组友链之前，可在组内单独维护该组的友情链接。
+          children:
+            - $formkit: text
+              name: name
+              label: 分组名称
+              value: ""
+              placeholder: 例如：推荐站点
+            - $formkit: textarea
+              name: description
+              label: 分组描述（可选）
+              value: ""
+            - $formkit: array
+              name: links
+              label: 组内友链
+              value: []
+              addLabel: 添加友情链接
+              children:
+                - $formkit: text
+                  name: name
+                  label: 网站名称
+                  value: ""
+                - $formkit: text
+                  name: url
+                  label: 网站地址
+                  value: ""
+                  placeholder: https://example.com
+                - $formkit: text
+                  name: logo
+                  label: 网站图标 URL
+                  value: ""
+                  placeholder: 例如：https://example.com/logo.png
+                - $formkit: textarea
+                  name: description
+                  label: 网站描述
+                  value: ""
+        - $formkit: array
+          name: entries
+          label: 未分组友链
+          value: []
+          addLabel: 添加友情链接
+          help: 显示在所有分组之后；不需要分组时可只维护此列表。
+        - $formkit: checkbox
+          name: show_application
+          label: 显示友情链接申请表单
+          value: true
+        - $formkit: text
+          name: application_email
+          label: 接收申请的邮箱
+          value: ""
+          placeholder: 例如：links@example.com
+          help: 配置后访客可生成申请邮件；留空时仅显示复制申请信息。
+        - $formkit: textarea
+          name: application_guide
+          label: 申请说明
+          value: 申请前请先在贵站添加本站链接，然后填写以下信息。
+    - group: home
+      label: 首页
+      formSchema:
+        - $formkit: checkbox
+          name: show_hero
+          label: 显示首页顶部横幅
+          value: true
+          help: 启用并配置轮播图后，轮播图将替代顶部横幅。
+        - $formkit: number
+          name: posts_per_page
+          label: 每页显示的文章数量
+          value: 10
+          min: 1
+          max: 50
+        - $formkit: checkbox
+          name: carousel_enabled
+          label: 启用首页轮播图
+          value: false
+        - $formkit: checkbox
+          name: carousel_autoplay
+          label: 自动播放轮播图
+          value: true
+        - $formkit: number
+          name: carousel_interval
+          label: 轮播切换间隔（毫秒）
+          value: 5000
+          min: 2000
+          max: 30000
+          step: 1000
+        - $formkit: array
+          name: carousel_slides
+          label: 自定义轮播图
+          value: []
+          max: 10
+          addLabel: 添加轮播图
+          children:
+            - $formkit: text
+              name: image
+              label: 轮播图片 URL
+              value: ""
+              placeholder: 例如：https://example.com/banner.jpg
+            - $formkit: text
+              name: title
+              label: 标题
+              value: ""
+            - $formkit: textarea
+              name: description
+              label: 描述
+              value: ""
+            - $formkit: text
+              name: link
+              label: 跳转链接（可选）
+              value: ""
+              placeholder: 例如：/archives 或 https://example.com
+            - $formkit: text
+              name: link_text
+              label: 链接按钮文字（可选）
+              value: ""
+              placeholder: 默认显示“了解更多”
+    - group: post
+      label: 内容页
+      formSchema:
+        - $formkit: checkbox
+          name: show_toc
+          label: 显示目录（文章与单页）
+          value: true
+        - $formkit: checkbox
+          name: show_like
+          label: 显示点赞按钮（文章与单页）
+          value: true
+        - $formkit: checkbox
+          name: show_favorite
+          label: 显示收藏按钮（文章与单页）
+          value: true
+        - $formkit: checkbox
+          name: show_reading_progress
+          label: 显示阅读进度条
+          value: true
+    - group: seo
+      label: SEO
+      formSchema:
+        - $formkit: checkbox
+          name: enable_metadata
+          label: 输出 canonical 与社交分享标签（Open Graph / Twitter Card）
+          value: true
+        - $formkit: checkbox
+          name: enable_structured_data
+          label: 输出文章结构化数据（BlogPosting JSON-LD）
+          value: true
+    - group: footer
+      label: 页脚
+      formSchema:
+        - $formkit: array
+          name: menus
+          label: 页脚菜单
+          value: []
+          max: 10
+          addLabel: 添加菜单项
+          children:
+            - $formkit: text
+              name: label
+              label: 菜单名称
+              value: ""
+            - $formkit: text
+              name: url
+              label: 链接地址
+              value: ""
+              placeholder: 例如：/archives 或 https://example.com
+            - $formkit: text
+              name: icon
+              label: 图标（可选）
+              value: ""
+              placeholder: 例如：material-symbols:10k 或 icon-home 或 https://example.com/icon.svg
+            - $formkit: checkbox
+              name: new_tab
+              label: 新窗口打开
+              value: false
+        - $formkit: text
+          name: icp
+          label: ICP 备案号
+          placeholder: 例如：京ICP备00000000号
+        - $formkit: text
+          name: police_icp
+          label: 网安备案号
+          placeholder: 例如：京公网安备11010502099999号
+        - $formkit: checkbox
+          name: show_running_time
+          label: 显示建站时间
+          value: false
+        - $formkit: text
+          name: site_start_date
+          label: 网站上线时间
+          value: ""
+          placeholder: 例如：2024-01-01 08:30:00
+          help: 支持 yyyy-MM-dd 或 yyyy-MM-dd HH:mm:ss，前台显示为“建站 X 天 X 时 X 分 X 秒”。
+        - $formkit: checkbox
+          name: show_visit_stats
+          label: 显示访问量
+          value: false
+          help: 显示在建站时间之后，数据取自站点统计。
+        - $formkit: text
+          name: cloud_service_name
+          label: 云服务商名称
+          value: ""
+          placeholder: 例如：某某云
+          help: 填写后前台显示“本站由 某某云 提供云服务”。
+        - $formkit: text
+          name: cloud_service_logo
+          label: 云服务商图标 URL
+          value: ""
+          placeholder: 例如：https://example.com/cloud.png
+        - $formkit: text
+          name: cloud_service_url
+          label: 云服务商链接
+          value: ""
+          placeholder: https://example.com
+        - $formkit: text
+          name: cdn_service_name
+          label: 加速服务商名称
+          value: ""
+          placeholder: 例如：某某 CDN
+          help: 填写后前台显示“本站由 某某 CDN 提供加速服务”。
+        - $formkit: text
+          name: cdn_service_logo
+          label: 加速服务商图标 URL
+          value: ""
+          placeholder: 例如：https://example.com/cdn.png
+        - $formkit: text
+          name: cdn_service_url
+          label: 加速服务商链接
+          value: ""
+          placeholder: https://example.com

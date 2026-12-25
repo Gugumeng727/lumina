@@ -1,0 +1,56 @@
+<aside
+  id="sidebar"
+  class="sidebar sidebar-detail hidden w-full lg:flex lg:w-80 lg:shrink-0"
+  th:classappend="${theme.config.appearance?.sidebar_position == 'left'} ? 'sidebar-left' : ''"
+  th:aria-label="#{sidebar.title}"
+>
+  <!-- 发布者信息卡（详情页侧边栏仅保留此卡片与目录） -->
+  <th:block th:with="publisher=${_templateId == 'post' ? post.owner : singlePage.owner}">
+    <section th:if="${publisher != null}" class="widget" th:aria-label="#{sidebar.author}">
+      <div class="flex items-center gap-3">
+        <img
+          th:if="${not #strings.isEmpty(publisher.avatar)}"
+          th:src="${publisher.avatar}"
+          th:alt="${publisher.displayName}"
+          class="h-14 w-14 shrink-0 rounded-full object-cover ring-2 ring-[var(--accent-soft)]"
+          width="56"
+          height="56"
+          loading="lazy"
+        />
+        <span
+          th:if="${#strings.isEmpty(publisher.avatar)}"
+          class="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[var(--accent-soft)] text-[var(--accent)]"
+          aria-hidden="true"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-7 w-7">
+            <circle cx="12" cy="8" r="3.5" />
+            <path d="M5 20c.8-3.5 3.4-5.5 7-5.5s6.2 2 7 5.5" stroke-linecap="round" />
+          </svg>
+        </span>
+        <div class="min-w-0">
+          <p class="truncate text-base font-bold text-zinc-900 dark:text-white" th:text="${publisher.displayName}">发布者</p>
+          <p
+            th:if="${not #strings.isEmpty(publisher.bio)}"
+            class="mt-0.5 line-clamp-3 text-xs leading-5 text-zinc-500 dark:text-zinc-400"
+            th:text="${publisher.bio}"
+          >发布者简介</p>
+        </div>
+      </div>
+      <a
+        th:if="${not #strings.isEmpty(publisher.permalink)}"
+        th:href="@{${publisher.permalink}}"
+        class="mt-4 flex items-center justify-center gap-1.5 rounded-xl bg-zinc-100 px-3 py-2 text-sm font-medium text-zinc-600 transition hover:bg-[var(--accent-soft)] hover:text-[var(--accent)] dark:bg-zinc-800 dark:text-zinc-300"
+        th:text="#{sidebar.authorPosts}"
+      >
+        查看全部文章
+      </a>
+    </section>
+  </th:block>
+
+  <!-- 目录（移动端抽屉内显示，桌面端吸顶） -->
+  <div
+    th:if="${theme.config.post?.show_toc ?: true}"
+    data-toc
+    class="block"
+  ></div>
+</aside>

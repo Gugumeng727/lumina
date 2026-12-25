@@ -1,0 +1,568 @@
+<!doctype html>
+<html
+  lang="zh-CN"
+  xmlns:th="http://www.thymeleaf.org"
+  th:lang="${#locale.toLanguageTag}"
+  th:attr="data-default-scheme=${theme.config.appearance?.color_scheme ?: 'auto'},
+    data-glass=${theme.config.appearance?.glass_enabled ?: false},
+    data-glass-mode=${theme.config.appearance?.glass_mode ?: 'soft'},
+    data-font=${theme.config.appearance?.font_family ?: 'default'},
+    data-cursor-style=${theme.config.appearance?.cursor_style ?: 'none'},
+    data-cursor-move=${theme.config.appearance?.cursor_move ?: 'none'},
+    data-cursor-click=${theme.config.appearance?.cursor_click ?: 'none'},
+    data-page-bg=${theme.config.appearance?.background_type ?: 'default'},
+    data-bg-preset=${theme.config.appearance?.background_gradient ?: 'aurora'},
+    data-bg-fixed=${theme.config.appearance?.background_fixed ?: true}"
+  th:style="|--accent: ${theme.config.appearance?.accent_color ?: '#4f46e5'};
+    --glass-blur: ${theme.config.appearance?.glass_blur ?: 14}px;
+    --glass-opacity: ${theme.config.appearance?.glass_opacity ?: 55};
+    --page-bg-color: ${theme.config.appearance?.background_color ?: '#f4f4f5'};
+    --page-bg-image: url('${theme.config.appearance?.background_image}');|"
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fafafa" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#09090b" />
+    <link th:unless="${#strings.isEmpty(site.favicon)}" rel="icon" th:href="${site.favicon}" />
+
+    <!-- 字体：霞鹜文楷使用内置 CDN，其余预设依赖系统字体或自定义样式表；外链样式不阻塞首屏渲染 -->
+    <th:block
+      th:if="${theme.config.appearance?.font_family == 'lxgw-wenkai' and #strings.isEmpty(theme.config.appearance?.font_cdn_url)}"
+    >
+      <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+      <link
+        rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/style.css"
+        media="print"
+        onload="this.media='all'"
+      />
+      <noscript>
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/style.css" />
+      </noscript>
+    </th:block>
+    <th:block th:if="${not #strings.isEmpty(theme.config.appearance?.font_cdn_url)}">
+      <link
+        rel="stylesheet"
+        th:href="${theme.config.appearance.font_cdn_url}"
+        media="print"
+        onload="this.media='all'"
+      />
+      <noscript>
+        <link rel="stylesheet" th:href="${theme.config.appearance.font_cdn_url}" />
+      </noscript>
+    </th:block>
+    <!-- 图标库：iconfont Font class 样式表 -->
+    <th:block th:if="${not #strings.isEmpty(theme.config.appearance?.iconfont_url)}">
+      <link
+        rel="stylesheet"
+        th:href="${theme.config.appearance.iconfont_url}"
+        media="print"
+        onload="this.media='all'"
+      />
+      <noscript>
+        <link rel="stylesheet" th:href="${theme.config.appearance.iconfont_url}" />
+      </noscript>
+    </th:block>
+    <slot name="head">
+      <title th:text="${site.title}">Lumina</title>
+    </slot>
+
+    <!-- 防止深色模式闪烁：在首屏渲染前应用配色 -->
+    <script>
+      (function () {
+        var d = document.documentElement;
+        var def = d.dataset.defaultScheme || "auto";
+        var mode = def;
+        try {
+          var saved = localStorage.getItem("lumina-theme");
+          if (saved === "auto" || saved === "light" || saved === "dark") mode = saved;
+        } catch (e) {}
+        var dark =
+          mode === "dark" ||
+          (mode === "auto" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        d.dataset.themeMode = mode;
+        d.dataset.theme = dark ? "dark" : "light";
+        d.dataset.colorScheme = mode;
+        d.classList.toggle("dark", dark);
+        d.classList.remove("color-scheme-auto", "color-scheme-light", "color-scheme-dark");
+        d.classList.add("color-scheme-" + mode);
+      })();
+    </script>
+
+    <!-- SEO：canonical、Open Graph 与 Twitter Card（由主题设置控制，避免与插件重复输出） -->
+    <th:block
+      th:if="${theme.config.seo?.enable_metadata ?: true}"
+      th:with="
+        ogTitle=${_templateId == 'post' ? post.spec.title
+          : (_templateId == 'page' ? singlePage.spec.title
+          : (_templateId == 'category' ? category.spec.displayName
+          : (_templateId == 'tag' ? tag.spec.displayName
+          : (_templateId == 'author' ? author.spec.displayName : site.title))))},
+        ogDescription=${_templateId == 'post' ? post.status.excerpt
+          : (_templateId == 'page' ? singlePage.status.excerpt
+          : (_templateId == 'category' ? (category.spec.description ?: site.seo?.description)
+          : (_templateId == 'tag' ? (tag.spec.description ?: site.seo?.description)
+          : (_templateId == 'author' ? (author.spec.bio ?: site.seo?.description)
+          : (site.subtitle ?: site.seo?.description)))))},
+        ogImage=${_templateId == 'post' ? (post.spec.cover ?: site.logo)
+          : (_templateId == 'page' ? (singlePage.spec.cover ?: site.logo) : site.logo)},
+        ogType=${_templateId == 'post' ? 'article' : 'website'},
+        pagedBase=${_templateId == 'category' ? site.url + category.status.permalink
+          : (_templateId == 'tag' ? site.url + tag.status.permalink
+          : (_templateId == 'author' ? site.url + author.status.permalink
+          : (_templateId == 'index' ? site.url + #theme.route('/')
+          : (_templateId == 'archives' ? site.url + #theme.route('/archives') : ''))))},
+        currentPage=${_templateId == 'archives' ? (archives.page ?: 1)
+          : ((_templateId == 'index' or _templateId == 'category' or _templateId == 'tag' or _templateId == 'author') ? (posts.page ?: 1) : 1)},
+        hasNextPage=${_templateId == 'category' or _templateId == 'tag' or _templateId == 'author' ? posts.hasNext()
+          : (_templateId == 'archives' ? archives.hasNext()
+          : (_templateId == 'index' ? ((posts.page * (theme.config.home?.posts_per_page ?: 10)) < posts.total) : false))},
+        canonicalUrl=${_templateId == 'post' ? site.url + post.status.permalink
+          : (_templateId == 'page' ? site.url + singlePage.status.permalink
+          : (_templateId == 'categories' ? site.url + #theme.route('/categories')
+          : (_templateId == 'tags' ? site.url + #theme.route('/tags')
+          : (not #strings.isEmpty(pagedBase) ? pagedBase + (currentPage > 1 ? '?page=' + currentPage : '') : ''))))}"
+    >
+      <link th:if="${not #strings.isEmpty(canonicalUrl)}" rel="canonical" th:href="${canonicalUrl}" />
+      <link
+        th:if="${currentPage > 1 and not #strings.isEmpty(pagedBase)}"
+        rel="prev"
+        th:href="${currentPage > 2 ? pagedBase + '?page=' + (currentPage - 1) : pagedBase}"
+      />
+      <link
+        th:if="${hasNextPage and not #strings.isEmpty(pagedBase)}"
+        rel="next"
+        th:href="${pagedBase + '?page=' + (currentPage + 1)}"
+      />
+      <meta th:if="${not #strings.isEmpty(ogDescription)}" name="description" th:content="${ogDescription}" />
+      <meta property="og:site_name" th:content="${site.title}" />
+      <meta property="og:type" th:content="${ogType}" />
+      <meta property="og:title" th:content="${ogTitle}" />
+      <meta th:if="${not #strings.isEmpty(ogDescription)}" property="og:description" th:content="${ogDescription}" />
+      <meta th:if="${not #strings.isEmpty(canonicalUrl)}" property="og:url" th:content="${canonicalUrl}" />
+      <meta th:if="${not #strings.isEmpty(ogImage)}" property="og:image" th:content="${ogImage}" />
+      <meta property="og:locale" th:content="${#locale.toLanguageTag.replace('-', '_')}" />
+      <th:block th:if="${_templateId == 'post'}">
+        <meta property="article:published_time" th:content="${#temporals.formatISO(post.spec.publishTime)}" />
+        <meta property="article:modified_time" th:content="${#temporals.formatISO(post.status.lastModifyTime)}" />
+        <meta th:if="${not #lists.isEmpty(post.categories)}" property="article:section" th:content="${post.categories[0].spec.displayName}" />
+        <meta th:each="postTag : ${post.tags}" property="article:tag" th:content="${postTag.spec.displayName}" />
+      </th:block>
+      <meta name="twitter:card" th:content="${not #strings.isEmpty(ogImage) ? 'summary_large_image' : 'summary'}" />
+      <meta name="twitter:title" th:content="${ogTitle}" />
+      <meta th:if="${not #strings.isEmpty(ogDescription)}" name="twitter:description" th:content="${ogDescription}" />
+      <meta th:if="${not #strings.isEmpty(ogImage)}" name="twitter:image" th:content="${ogImage}" />
+    </th:block>
+
+    <!-- 传递给前端 Vue 组件的配置与文案 -->
+    <script th:inline="javascript">
+      window.__LUMINA__ = {
+        searchApi: /*[[@{/apis/api.content.halo.run/v1alpha1/posts}]]*/ "/apis/api.content.halo.run/v1alpha1/posts",
+        routes: {
+          home: /*[[${#theme.route('/')}]]*/ "/",
+          archives: /*[[${#theme.route('/archives')}]]*/ "/archives",
+          categories: /*[[${#theme.route('/categories')}]]*/ "/categories",
+          tags: /*[[${#theme.route('/tags')}]]*/ "/tags"
+        },
+        messages: {
+          navHome: /*[[#{nav.home}]]*/ "Home",
+          navMenu: /*[[#{nav.menu}]]*/ "Menu",
+          navSearch: /*[[#{nav.search}]]*/ "Search",
+          navArchives: /*[[#{archive.title}]]*/ "Archives",
+          navCategories: /*[[#{category.title}]]*/ "Categories",
+          navTags: /*[[#{tag.title}]]*/ "Tags",
+          sidebarTitle: /*[[#{sidebar.title}]]*/ "Sidebar",
+          sidebarClose: /*[[#{sidebar.close}]]*/ "Close sidebar",
+          searchTitle: /*[[#{search.title}]]*/ "Search",
+          searchPlaceholder: /*[[#{search.placeholder}]]*/ "Search…",
+          searchHint: /*[[#{search.hint}]]*/ "",
+          searchLoading: /*[[#{search.loading}]]*/ "",
+          searchEmpty: /*[[#{search.empty('[QUERY]')}]]*/ "No results for “[QUERY]”",
+          searchError: /*[[#{search.error}]]*/ "",
+          searchResults: /*[[#{search.results('[COUNT]')}]]*/ "[COUNT] results",
+          backToTop: /*[[#{backToTop}]]*/ "",
+          themeToggle: /*[[#{theme.toggle}]]*/ "",
+          themeAuto: /*[[#{theme.auto}]]*/ "",
+          themeLight: /*[[#{theme.light}]]*/ "",
+          themeDark: /*[[#{theme.dark}]]*/ "",
+          toc: /*[[#{post.toc}]]*/ "",
+          tocEmpty: /*[[#{toc.empty}]]*/ "",
+          copy: /*[[#{code.copy}]]*/ "",
+          copied: /*[[#{code.copied}]]*/ "",
+          actionLike: /*[[#{action.like}]]*/ "Like",
+          actionLiking: /*[[#{action.liking}]]*/ "Submitting…",
+          actionLiked: /*[[#{action.liked}]]*/ "Liked",
+          actionFavorite: /*[[#{action.favorite}]]*/ "Save",
+          actionFavorited: /*[[#{action.favorited}]]*/ "Saved",
+          actionLikeError: /*[[#{action.likeError}]]*/ "Unable to like this content. Please try again later.",
+          actionFavoriteLoginTitle: /*[[#{action.favoriteLoginTitle}]]*/ "Sign in required",
+          actionFavoriteLoginMessage: /*[[#{action.favoriteLoginMessage}]]*/ "Please sign in before saving this content.",
+          actionFavoriteLoginConfirm: /*[[#{action.favoriteLoginConfirm}]]*/ "Sign in",
+          actionCancel: /*[[#{action.cancel}]]*/ "Cancel",
+          lightboxClose: /*[[#{lightbox.close}]]*/ "Close image preview",
+          userLogin: /*[[#{user.login}]]*/ "Sign in",
+          userBio: /*[[#{user.bio}]]*/ "Focus on tech, love to share",
+          userPublish: /*[[#{user.publish}]]*/ "New post",
+          userPublishDesc: /*[[#{user.publishDesc}]]*/ "Share your knowledge and insights",
+          userProfile: /*[[#{user.profile}]]*/ "Account",
+          userProfileDesc: /*[[#{user.profileDesc}]]*/ "Manage your account and profile",
+          userConsole: /*[[#{user.console}]]*/ "Console",
+          userConsoleDesc: /*[[#{user.consoleDesc}]]*/ "Site settings and data",
+          userLogout: /*[[#{user.logout}]]*/ "Sign out",
+          userLogoutDesc: /*[[#{user.logoutDesc}]]*/ "Sign out of the current account",
+          carouselPause: /*[[#{home.carouselPause}]]*/ "Pause slideshow",
+          carouselPlay: /*[[#{home.carouselPlay}]]*/ "Play slideshow"
+        }
+      };
+    </script>
+
+    <script type="module" src="./js/main.ts"></script>
+  </head>
+
+  <body th:with="cfg=${theme.config}">
+    <a href="#main-content" class="skip-link" th:text="#{a11y.skipToContent}">跳到正文</a>
+
+    <!-- 顶部导航 -->
+    <header
+      class="site-header sticky top-0 z-40 border-b border-zinc-200/70 bg-white/80 backdrop-blur-xl dark:border-zinc-800/70 dark:bg-zinc-950/80"
+    >
+      <div class="mx-auto flex h-16 max-w-7xl items-center gap-2 px-4 sm:gap-3 sm:px-6 lg:px-8">
+        <a th:href="@{/}" class="group flex min-w-0 items-center gap-2.5">
+          <img
+            th:if="${not #strings.isEmpty(site.logo)}"
+            th:src="${site.logo}"
+            th:alt="${site.title}"
+            class="h-9 w-9 shrink-0 rounded-xl object-cover"
+            width="36"
+            height="36"
+          />
+          <span th:if="${#strings.isEmpty(site.logo)}" class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" class="h-5 w-5" xmlns="http://www.w3.org/2000/svg">
+              <path
+                d="M12 2.5 14.2 9l6.3 2.3-6.3 2.3L12 20l-2.2-6.4L3.5 11.3 9.8 9 12 2.5Z"
+                fill="currentColor"
+              />
+            </svg>
+          </span>
+          <span
+            class="truncate text-lg font-bold tracking-tight text-zinc-900 transition group-hover:text-[var(--accent)] dark:text-white"
+            th:text="${site.title}"
+            >Lumina</span
+          >
+        </a>
+
+        <nav
+          class="ml-3 hidden items-center gap-1 lg:flex"
+          data-nav-menu
+          aria-label="主导航"
+          th:with="primaryMenu=${menuFinder.getPrimary()}"
+        >
+          <th:block th:if="${primaryMenu != null}">
+            <a
+              th:each="item : ${primaryMenu.menuItems}"
+              th:href="@{${item.status.href}}"
+              th:text="${item.status.displayName}"
+              th:target="${item.spec.target?.value}"
+              th:attr="data-menu-key=${item.metadata?.name}"
+              data-nav-link
+              class="rounded-full px-3.5 py-1.5 text-sm font-medium text-zinc-600 transition hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white"
+            ></a>
+          </th:block>
+        </nav>
+
+        <div class="ml-auto flex items-center gap-1 sm:gap-1.5">
+          <button
+            type="button"
+            data-search-open
+            class="flex h-9 items-center gap-2 rounded-xl border border-zinc-200 bg-white/70 px-2.5 text-sm text-zinc-500 transition hover:border-zinc-300 hover:text-zinc-800 sm:px-3 dark:border-zinc-700 dark:bg-zinc-900/60 dark:text-zinc-400 dark:hover:border-zinc-600 dark:hover:text-zinc-100"
+            th:aria-label="#{nav.search}"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-4 w-4" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.2-3.2" stroke-linecap="round" />
+            </svg>
+            <span class="hidden lg:inline" th:text="#{nav.search}">搜索</span>
+            <kbd class="kbd hidden xl:inline-flex">Ctrl K</kbd>
+          </button>
+
+          <div data-theme-toggle></div>
+
+          <!-- 用户菜单：未登录点击跳转登录页，登录后由脚本渲染头像与下拉菜单 -->
+          <div
+            data-user-menu
+            class="relative flex items-center"
+            th:attr="data-login-url=@{/login},data-logout-url=@{/logout},data-console-url=@{/console},data-editor-url=@{/console/posts/editor},data-profile-url=@{/uc},data-user-api=@{/apis/api.console.halo.run/v1alpha1/users/-}"
+          >
+            <a
+              th:href="@{/login}"
+              class="icon-btn"
+              th:aria-label="#{user.login}"
+              th:title="#{user.login}"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-[18px] w-[18px]" aria-hidden="true">
+                <circle cx="12" cy="8.5" r="3.5" />
+                <path d="M5 19.5c0-3.3 3.1-5.5 7-5.5s7 2.2 7 5.5" stroke-linecap="round" />
+              </svg>
+            </a>
+          </div>
+
+          <div data-mobile-nav class="lg:hidden"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 主体：内容 + 侧边栏 -->
+    <div class="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-8 lg:py-10">
+      <div
+        class="flex flex-col gap-8"
+        th:classappend="${(cfg.appearance?.sidebar_enabled ?: true) and (cfg.appearance?.sidebar_position == 'left')} ? 'lg:flex-row-reverse' : 'lg:flex-row'"
+      >
+        <main id="main-content" class="min-w-0 flex-1">
+          <slot />
+        </main>
+
+        <th:block th:if="${cfg.appearance?.sidebar_enabled ?: true}">
+          <!-- 移动端由脚本把侧边栏挂载到菜单面板中 -->
+          <div id="sidebar-slot" class="hidden lg:flex lg:flex-col">
+            <slot name="sidebar">
+              <include src="sidebar.html" />
+            </slot>
+          </div>
+        </th:block>
+      </div>
+    </div>
+
+    <!-- 页脚 -->
+    <footer class="site-footer mt-auto border-t border-zinc-200/80 bg-white/60 dark:border-zinc-800/80 dark:bg-zinc-950/60">
+      <div
+        class="mx-auto flex max-w-7xl flex-col items-center gap-5 px-4 py-7 text-sm text-zinc-500 sm:flex-row sm:items-center sm:gap-8 sm:px-6 lg:px-8 dark:text-zinc-400"
+      >
+        <!-- 站点标识 -->
+        <a th:href="@{/}" class="flex shrink-0 items-center gap-3">
+          <img
+            th:if="${not #strings.isEmpty(site.logo)}"
+            th:src="${site.logo}"
+            th:alt="${site.title}"
+            class="h-10 w-10 rounded-xl object-cover"
+            width="40"
+            height="40"
+          />
+          <span th:if="${#strings.isEmpty(site.logo)}" class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" class="h-5 w-5" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 2.5 14.2 9l6.3 2.3-6.3 2.3L12 20l-2.2-6.4L3.5 11.3 9.8 9 12 2.5Z" fill="currentColor" />
+            </svg>
+          </span>
+          <span
+            class="text-xl font-extrabold tracking-tight text-zinc-900 dark:text-white"
+            th:text="${site.title}"
+          >Lumina</span>
+        </a>
+
+        <div class="flex min-w-0 flex-col items-center gap-1.5 text-xs leading-6 sm:items-start">
+          <!-- 页脚菜单 -->
+          <nav
+            th:if="${not #lists.isEmpty(cfg.footer?.menus)}"
+            class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 sm:justify-start"
+            th:aria-label="#{footer.menus}"
+          >
+            <a
+              th:each="menuItem : ${cfg.footer.menus}"
+              th:if="${not #strings.isEmpty(menuItem.label) and not #strings.isEmpty(menuItem.url)}"
+              th:href="@{${menuItem.url}}"
+              th:target="${menuItem.new_tab} ? '_blank' : null"
+              th:rel="${menuItem.new_tab} ? 'noopener' : null"
+              class="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-600 transition hover:text-[var(--accent)] dark:text-zinc-300"
+            >
+              <span
+                th:if="${not #strings.isEmpty(menuItem.icon)}"
+                data-menu-icon
+                th:attr="data-icon=${menuItem.icon}"
+                aria-hidden="true"
+              ></span>
+              <span th:text="${menuItem.label}">页脚菜单</span>
+            </a>
+          </nav>
+
+          <!-- 版权与技术信息 -->
+          <p class="flex flex-wrap items-center justify-center gap-x-1.5 sm:justify-start">
+            <span th:text="|© ${site.title}|">© Lumina</span>
+            <span class="hidden text-zinc-300 sm:inline dark:text-zinc-700" aria-hidden="true">·</span>
+            <a
+              href="https://halo.run"
+              target="_blank"
+              rel="noopener"
+              class="font-medium text-[var(--accent)] transition hover:underline"
+              th:text="#{footer.poweredBy('Halo')}"
+            >Powered by Halo</a>
+          </p>
+
+          <!-- 备案信息 -->
+          <p
+            th:if="${not #strings.isEmpty(cfg.footer?.icp) or not #strings.isEmpty(cfg.footer?.police_icp)}"
+            class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 sm:justify-start"
+          >
+            <a
+              th:if="${not #strings.isEmpty(cfg.footer?.icp)}"
+              href="https://beian.miit.gov.cn/"
+              target="_blank"
+              rel="noopener nofollow"
+              class="inline-flex items-center gap-1.5 transition hover:text-[var(--accent)]"
+            >
+              <img
+                th:src="@{/themes/lumina/assets/images/icp.svg}"
+                alt=""
+                class="h-4 w-4 shrink-0"
+                width="16"
+                height="16"
+                loading="lazy"
+                aria-hidden="true"
+              />
+              <span th:text="${cfg.footer.icp}"></span>
+            </a>
+            <span
+              th:if="${not #strings.isEmpty(cfg.footer?.icp) and not #strings.isEmpty(cfg.footer?.police_icp)}"
+              class="hidden text-zinc-300 sm:inline dark:text-zinc-700"
+              aria-hidden="true"
+            >·</span>
+            <a
+              th:if="${not #strings.isEmpty(cfg.footer?.police_icp)}"
+              href="https://beian.mps.gov.cn/#/query/webSearch"
+              target="_blank"
+              rel="noopener nofollow"
+              class="inline-flex items-center gap-1.5 transition hover:text-[var(--accent)]"
+            >
+              <img
+                th:src="@{/themes/lumina/assets/images/police.svg}"
+                alt=""
+                class="h-4 w-4 shrink-0"
+                width="16"
+                height="16"
+                loading="lazy"
+                aria-hidden="true"
+              />
+              <span th:text="${cfg.footer.police_icp}"></span>
+            </a>
+          </p>
+
+          <!-- 建站时间与访问量 -->
+          <p
+            th:if="${((cfg.footer?.show_running_time ?: false) and not #strings.isEmpty(cfg.footer?.site_start_date)) or (cfg.footer?.show_visit_stats ?: false)}"
+            class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 sm:justify-start"
+          >
+            <span
+              th:if="${(cfg.footer?.show_running_time ?: false) and not #strings.isEmpty(cfg.footer?.site_start_date)}"
+              data-running-time
+              th:data-start-date="${cfg.footer.site_start_date}"
+              th:data-template="#{footer.runningTime('[DAYS]','[HOURS]','[MINUTES]','[SECONDS]')}"
+              hidden
+              class="inline-flex items-center gap-1.5 text-zinc-400 dark:text-zinc-500"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-3.5 w-3.5" aria-hidden="true">
+                <circle cx="12" cy="12" r="8.5" />
+                <path d="M12 7v5l3.5 2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span data-running-time-text></span>
+            </span>
+            <span
+              th:if="${cfg.footer?.show_visit_stats ?: false}"
+              th:with="footerStats=${siteStatsFinder.getStats()}"
+              class="inline-flex items-center gap-1.5"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-3.5 w-3.5" aria-hidden="true">
+                <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" stroke-linecap="round" stroke-linejoin="round" />
+                <circle cx="12" cy="12" r="2.6" />
+              </svg>
+              <span th:text="${footerStats.visit}">0</span>
+              <span th:text="#{footer.visits}">访问</span>
+            </span>
+          </p>
+
+          <!-- 云服务与加速服务 -->
+          <p
+            th:if="${not #strings.isEmpty(cfg.footer?.cloud_service_name) or not #strings.isEmpty(cfg.footer?.cdn_service_name)}"
+            class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 sm:justify-start"
+          >
+            <span th:if="${not #strings.isEmpty(cfg.footer?.cloud_service_name)}" class="inline-flex items-center gap-1">
+              <span th:text="#{footer.cloudServicePrefix}">本站由</span>
+              <img
+                th:if="${not #strings.isEmpty(cfg.footer?.cloud_service_logo)}"
+                th:src="${cfg.footer.cloud_service_logo}"
+                alt=""
+                class="h-4 w-4 rounded"
+                width="16"
+                height="16"
+                loading="lazy"
+              />
+              <a
+                th:if="${not #strings.isEmpty(cfg.footer?.cloud_service_url)}"
+                th:href="@{${cfg.footer.cloud_service_url}}"
+                target="_blank"
+                rel="noopener nofollow"
+                class="font-medium text-zinc-600 transition hover:text-[var(--accent)] dark:text-zinc-300"
+                th:text="${cfg.footer.cloud_service_name}"
+              >服务商</a>
+              <span
+                th:if="${#strings.isEmpty(cfg.footer?.cloud_service_url)}"
+                class="font-medium text-zinc-600 dark:text-zinc-300"
+                th:text="${cfg.footer.cloud_service_name}"
+              >服务商</span>
+              <span th:text="#{footer.cloudServiceSuffix}">提供云服务</span>
+            </span>
+            <span
+              th:if="${not #strings.isEmpty(cfg.footer?.cloud_service_name) and not #strings.isEmpty(cfg.footer?.cdn_service_name)}"
+              class="hidden text-zinc-300 sm:inline dark:text-zinc-700"
+              aria-hidden="true"
+            >·</span>
+            <span th:if="${not #strings.isEmpty(cfg.footer?.cdn_service_name)}" class="inline-flex items-center gap-1">
+              <span th:text="#{footer.cdnServicePrefix}">本站由</span>
+              <img
+                th:if="${not #strings.isEmpty(cfg.footer?.cdn_service_logo)}"
+                th:src="${cfg.footer.cdn_service_logo}"
+                alt=""
+                class="h-4 w-4 rounded"
+                width="16"
+                height="16"
+                loading="lazy"
+              />
+              <a
+                th:if="${not #strings.isEmpty(cfg.footer?.cdn_service_url)}"
+                th:href="@{${cfg.footer.cdn_service_url}}"
+                target="_blank"
+                rel="noopener nofollow"
+                class="font-medium text-zinc-600 transition hover:text-[var(--accent)] dark:text-zinc-300"
+                th:text="${cfg.footer.cdn_service_name}"
+              >服务商</a>
+              <span
+                th:if="${#strings.isEmpty(cfg.footer?.cdn_service_url)}"
+                class="font-medium text-zinc-600 dark:text-zinc-300"
+                th:text="${cfg.footer.cdn_service_name}"
+              >服务商</span>
+              <span th:text="#{footer.cdnServiceSuffix}">提供加速服务</span>
+            </span>
+          </p>
+        </div>
+      </div>
+      <halo:footer />
+    </footer>
+
+    <!-- Vue 挂载点 -->
+    <div data-search-dialog></div>
+    <div data-back-to-top></div>
+    <!-- 仅在文章 / 单页详情页使用浮动球打开侧边栏，其他页面侧边栏放进移动端菜单 -->
+    <div
+      data-sidebar-drawer
+      th:if="${(cfg.appearance?.sidebar_enabled ?: true) and (_templateId == 'post' or _templateId == 'page')}"
+    ></div>
+
+    <!-- 顶部导航图标映射：菜单项 → 图标，由前端脚本注入 -->
+    <div hidden data-nav-icons th:if="${not #lists.isEmpty(cfg.appearance?.nav_menu_icons)}">
+      <span
+        th:each="navIcon : ${cfg.appearance.nav_menu_icons}"
+        th:if="${not #strings.isEmpty(navIcon.menu) and not #strings.isEmpty(navIcon.icon)}"
+        th:attr="data-menu=${navIcon.menu}, data-icon=${navIcon.icon}"
+      ></span>
+    </div>
+  </body>
+</html>

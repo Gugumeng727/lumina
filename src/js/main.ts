@@ -14,7 +14,6 @@ import { initCarousels } from "./carousel";
 import { initMobileSidebar } from "./mobile-sidebar";
 import { initLinkApplications } from "./link-applications";
 import { initArticleMeta } from "./article-meta";
-import { initCursor } from "./cursor";
 import { initNavIcons } from "./nav-icons";
 import { initUserMenu } from "./user-menu";
 
@@ -104,6 +103,5 @@ initCarousels();
 initMobileSidebar();
 initLinkApplications();
 initArticleMeta();
-initCursor();
 initNavIcons();
 initUserMenu();

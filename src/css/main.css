@@ -776,7 +776,7 @@
   }
 }
 
-/* ---------- 外观偏好：动态玻璃 / 字体 / 鼠标样式 / 页面背景 ---------- */
+/* ---------- 外观偏好：动态玻璃 / 字体 / 页面背景 ---------- */
 html[data-page-bg="color"] body {
   background-color: var(--page-bg-color, #f4f4f5);
 }
@@ -972,23 +972,6 @@ html[data-font="lxgw-wenkai"] body {
 html[data-font="smiley-sans"] body {
   font-family:
     "Smiley Sans", "Smiley Sans Oblique", "PingFang SC", "Microsoft YaHei", ui-sans-serif, sans-serif;
-}
-
-html[data-cursor-style]:not([data-cursor-style="none"]) * {
-  cursor: var(--cursor-image, auto);
-}
-
-html[data-cursor-style]:not([data-cursor-style="none"]) a,
-html[data-cursor-style]:not([data-cursor-style="none"]) button,
-html[data-cursor-style]:not([data-cursor-style="none"]) summary,
-html[data-cursor-style]:not([data-cursor-style="none"]) label,
-html[data-cursor-style]:not([data-cursor-style="none"]) [role="button"] {
-  cursor: var(--cursor-hand, var(--cursor-image, auto));
-}
-
-html[data-cursor-style]:not([data-cursor-style="none"]) input,
-html[data-cursor-style]:not([data-cursor-style="none"]) textarea {
-  cursor: var(--cursor-text, text);
 }
 
 /* iconify 图标默认黑色，深色模式反色显示 */
